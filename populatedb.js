@@ -103,6 +103,7 @@ async function createAuthors() {
     authorCreate(2, "Isaac", "Asimov", "1920-01-02", "1992-04-06"),
     authorCreate(3, "Bob", "Billings", false, false),
     authorCreate(4, "Jim", "Jones", "1971-12-16", false),
+    authorCreate(0, "Agatha", "Daros", "2008-10-03", false),
   ]);
 }
 
