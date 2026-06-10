@@ -19,9 +19,16 @@ app.set("port", port);
  * Set up mongoose connection
  */
 const mongoose = require("mongoose");
-const dev_db_url =
-  "mongodb+srv://agathascandolaradaros7_db_user:wIInDmCXGHt5fc7F@cluster0.pekpfnn.mongodb.net/?appName=Cluster0";
-const mongoDB = process.env.MONGODB_URI || dev_db_url;
+
+const mongoDB = process.env.MONGODB_URI || process.env.MONGO_URL;
+
+if (!mongoDB) {
+  console.error(
+    "Error: No MongoDB connection string found. " +
+    "Set the MONGODB_URI or MONGO_URL environment variable."
+  );
+  process.exit(1);
+}
 
 try {
   connectMongoose();
@@ -31,15 +38,20 @@ try {
 }
 
 async function connectMongoose() {
+  // Log the host only — never log credentials
+  const redacted = mongoDB.replace(/:\/\/[^@]+@/, "://<credentials>@");
+  console.log("Connecting to MongoDB:", redacted);
+
   await mongoose.connect(mongoDB);
-  
+  console.log("MongoDB connection established.");
+
   // Add connection error handlers
-  mongoose.connection.on('error', err => {
-    console.error('MongoDB connection error:', err);
+  mongoose.connection.on("error", (err) => {
+    console.error("MongoDB connection error:", err);
   });
-  
-  mongoose.connection.on('disconnected', () => {
-    console.warn('MongoDB disconnected');
+
+  mongoose.connection.on("disconnected", () => {
+    console.warn("MongoDB disconnected");
   });
 }
 
